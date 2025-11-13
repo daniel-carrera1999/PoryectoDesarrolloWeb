@@ -1,0 +1,367 @@
+<ion-app>
+  <!-- Si el usuario está autenticado, muestra el contenido de las tabs -->
+  <ng-container *ngIf="isLoggedIn; else authTemplate">
+    <ion-router-outlet></ion-router-outlet>
+  </ng-container>
+
+  <!-- Plantilla para autenticación (Login/Registro) -->
+  <ng-template #authTemplate>
+    <ion-content class="auth-content">
+      <div class="auth-container">
+        <!-- Header con botón de retroceso (opcional) -->
+        <div class="header-back" *ngIf="authMode === 'register'" (click)="authMode = 'login'">
+          <ion-icon name="arrow-back"></ion-icon>
+        </div>
+
+        <!-- Logo de la App -->
+        <div class="logo-container">
+          <div class="app-logo">
+            <ion-icon name="people-circle"></ion-icon>
+          </div>
+        </div>
+
+        <!-- Formulario de Login -->
+        <div *ngIf="authMode === 'login'" class="form-container">
+          <ion-item lines="none" class="input-item">
+            <ion-input 
+              type="email" 
+              [(ngModel)]="email" 
+              placeholder="Correo electrónico o usuario">
+            </ion-input>
+          </ion-item>
+
+          <ion-item lines="none" class="input-item">
+            <ion-input 
+              type="password" 
+              [(ngModel)]="password" 
+              placeholder="Contraseña">
+            </ion-input>
+          </ion-item>
+
+          <ion-button 
+            expand="block"
+            class="login-button"
+            (click)="onLogin()">
+            Iniciar Sesión
+          </ion-button>
+
+          <div class="forgot-link">
+            <span>¿Olvidaste tu contraseña?</span>
+          </div>
+
+          <div class="divider">
+            <div class="divider-line"></div>
+          </div>
+
+          <ion-button 
+            expand="block"
+            fill="outline"
+            class="create-account-button"
+            (click)="authMode = 'register'">
+            Crear cuenta nueva
+          </ion-button>
+        </div>
+
+        <!-- Formulario de Registro -->
+        <div *ngIf="authMode === 'register'" class="form-container register-container">
+          <h2 class="register-title">Crear cuenta</h2>
+          
+          <div class="register-scroll">
+            <ion-item lines="none" class="input-item">
+              <ion-input 
+                type="text" 
+                [(ngModel)]="registerData.name" 
+                placeholder="Nombre">
+              </ion-input>
+            </ion-item>
+
+            <ion-item lines="none" class="input-item">
+              <ion-input 
+                type="text" 
+                [(ngModel)]="registerData.surname" 
+                placeholder="Apellido">
+              </ion-input>
+            </ion-item>
+
+            <ion-item lines="none" class="input-item">
+              <ion-input 
+                type="text" 
+                [(ngModel)]="registerData.nick" 
+                placeholder="Nombre de usuario">
+              </ion-input>
+            </ion-item>
+
+            <ion-item lines="none" class="input-item">
+              <ion-input 
+                type="email" 
+                [(ngModel)]="registerData.email" 
+                placeholder="Correo electrónico">
+              </ion-input>
+            </ion-item>
+
+            <ion-item lines="none" class="input-item">
+              <ion-input 
+                type="password" 
+                [(ngModel)]="registerData.password" 
+                placeholder="Contraseña">
+              </ion-input>
+            </ion-item>
+
+            <ion-item lines="none" class="input-item select-item">
+              <ion-select 
+                [(ngModel)]="registerData.genero" 
+                placeholder="Género"
+                interface="action-sheet">
+                <ion-select-option [value]="1">Masculino</ion-select-option>
+                <ion-select-option [value]="2">Femenino</ion-select-option>
+                <ion-select-option [value]="3">Otro</ion-select-option>
+              </ion-select>
+            </ion-item>
+
+            <ion-item lines="none" class="input-item select-item">
+              <ion-select 
+                [(ngModel)]="registerData.nacionalidad" 
+                placeholder="Nacionalidad"
+                interface="action-sheet">
+                <ion-select-option [value]="1">El Salvador</ion-select-option>
+                <ion-select-option [value]="2">Guatemala</ion-select-option>
+                <ion-select-option [value]="3">Honduras</ion-select-option>
+                <ion-select-option [value]="4">México</ion-select-option>
+                <ion-select-option [value]="5">Costa Rica</ion-select-option>
+                <ion-select-option [value]="6">Nicaragua</ion-select-option>
+                <ion-select-option [value]="7">Panamá</ion-select-option>
+                <ion-select-option [value]="8">Otro</ion-select-option>
+              </ion-select>
+            </ion-item>
+
+            <ion-item lines="none" class="input-item textarea-item">
+              <ion-textarea 
+                [(ngModel)]="registerData.descripcion" 
+                placeholder="Descripción (opcional)"
+                rows="3"
+                auto-grow="true">
+              </ion-textarea>
+            </ion-item>
+          </div>
+
+          <ion-button 
+            expand="block"
+            class="register-button"
+            (click)="onRegister()">
+            Registrarse
+          </ion-button>
+
+          <div class="login-link">
+            <span>¿Ya tienes cuenta? </span>
+            <span class="link" (click)="authMode = 'login'">Inicia sesión</span>
+          </div>
+        </div>
+      </div>
+    </ion-content>
+  </ng-template>
+</ion-app>
+
+<style>
+  .auth-content {
+    --background: #0a0a0a;
+  }
+
+  .auth-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 20px;
+    position: relative;
+  }
+
+  .header-back {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    color: #e0e0e0;
+    font-size: 28px;
+    cursor: pointer;
+    z-index: 10;
+  }
+
+  .logo-container {
+    margin-bottom: 50px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .app-logo {
+    width: 80px;
+    height: 80px;
+    border-radius: 20px;
+    background: linear-gradient(45deg, #405de6, #5851db, #833ab4, #c13584, #e1306c, #fd1d1d);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  }
+
+  .app-logo ion-icon {
+    font-size: 50px;
+    color: white;
+  }
+
+  .form-container {
+    width: 100%;
+    max-width: 400px;
+  }
+
+  .register-container {
+    max-height: calc(100vh - 200px);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .register-title {
+    color: #e0e0e0;
+    font-size: 24px;
+    font-weight: 600;
+    text-align: center;
+    margin-bottom: 20px;
+  }
+
+  .register-scroll {
+    overflow-y: auto;
+    max-height: calc(100vh - 350px);
+    padding-right: 5px;
+    margin-bottom: 15px;
+  }
+
+  .register-scroll::-webkit-scrollbar {
+    width: 4px;
+  }
+
+  .register-scroll::-webkit-scrollbar-track {
+    background: #1a1a1a;
+    border-radius: 10px;
+  }
+
+  .register-scroll::-webkit-scrollbar-thumb {
+    background: #3a3a3a;
+    border-radius: 10px;
+  }
+
+  .input-item {
+    --background: #1a1a1a;
+    --border-radius: 12px;
+    --padding-start: 16px;
+    --inner-padding-end: 16px;
+    --highlight-color-focused: transparent;
+    margin-bottom: 12px;
+    border: 1px solid #2a2a2a;
+    border-radius: 12px;
+  }
+
+  .input-item ion-input,
+  .input-item ion-textarea {
+    --color: #e0e0e0;
+    --placeholder-color: #737373;
+    --placeholder-opacity: 1;
+    font-size: 15px;
+  }
+
+  .select-item ion-select {
+    --placeholder-color: #737373;
+    color: #e0e0e0;
+    width: 100%;
+  }
+
+  .textarea-item {
+    --padding-top: 12px;
+    --padding-bottom: 12px;
+  }
+
+  .login-button,
+  .register-button {
+    --background: #0095f6;
+    --background-hover: #1877f2;
+    --background-activated: #0077cc;
+    --border-radius: 8px;
+    --box-shadow: none;
+    height: 48px;
+    font-weight: 600;
+    font-size: 14px;
+    margin-top: 12px;
+    text-transform: none;
+  }
+
+  .forgot-link {
+    text-align: center;
+    margin-top: 20px;
+    margin-bottom: 40px;
+  }
+
+  .forgot-link span {
+    color: #a0a0a0;
+    font-size: 13px;
+    cursor: pointer;
+  }
+
+  .forgot-link span:hover {
+    color: #e0e0e0;
+  }
+
+  .divider {
+    display: flex;
+    align-items: center;
+    margin: 30px 0;
+  }
+
+  .divider-line {
+    flex: 1;
+    height: 1px;
+    background: #2a2a2a;
+  }
+
+  .create-account-button {
+    --border-color: #0095f6;
+    --color: #0095f6;
+    --border-width: 1px;
+    --border-radius: 8px;
+    height: 48px;
+    font-weight: 600;
+    font-size: 14px;
+    text-transform: none;
+  }
+
+  .login-link {
+    text-align: center;
+    margin-top: 20px;
+    color: #a0a0a0;
+    font-size: 14px;
+  }
+
+  .login-link .link {
+    color: #0095f6;
+    cursor: pointer;
+    font-weight: 600;
+  }
+
+  .login-link .link:hover {
+    text-decoration: underline;
+  }
+
+  /* Animaciones sutiles */
+  .form-container {
+    animation: fadeIn 0.3s ease-out;
+  }
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+</style>

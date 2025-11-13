@@ -1,0 +1,257 @@
+// Variables de colores de Instagram
+$ig-blue: #0095f6;
+$ig-text-primary: #262626;
+$ig-text-secondary: #8e8e8e;
+$ig-border: #dbdbdb;
+$ig-background: #fafafa;
+
+ion-content {
+  --background: #ffffff;
+}
+
+// Header personalizado
+ion-header {
+  ion-toolbar {
+    --background: #ffffff;
+    --border-color: $ig-border;
+    --border-width: 0 0 1px 0;
+    
+    ion-title {
+      font-weight: 600;
+      font-size: 20px;
+      color: $ig-text-primary;
+    }
+    
+    ion-icon {
+      font-size: 24px;
+      color: $ig-text-primary;
+    }
+  }
+}
+
+// Avatar principal
+ion-avatar {
+  border: 1px solid $ig-border;
+  
+  img {
+    object-fit: cover;
+  }
+}
+
+// Botones estilo Instagram
+ion-button {
+  text-transform: none;
+  letter-spacing: 0;
+  
+  &[fill="outline"] {
+    --border-color: $ig-border;
+    --color: $ig-text-primary;
+  }
+  
+  &[color="primary"] {
+    --background: $ig-blue;
+  }
+}
+
+// Segmento de tabs
+ion-segment {
+  ion-segment-button {
+    --color: $ig-text-secondary;
+    --color-checked: $ig-text-primary;
+    --indicator-color: $ig-text-primary;
+    --indicator-height: 1px;
+    min-height: 44px;
+    
+    ion-icon {
+      font-size: 24px;
+    }
+  }
+}
+
+// Lista de usuarios
+ion-list {
+  ion-item {
+    --padding-start: 16px;
+    --inner-padding-end: 16px;
+    --min-height: 60px;
+    
+    ion-avatar {
+      width: 44px;
+      height: 44px;
+      margin-right: 12px;
+    }
+    
+    ion-label {
+      h2 {
+        font-weight: 600;
+        font-size: 14px;
+        color: $ig-text-primary;
+        margin-bottom: 2px;
+      }
+      
+      p {
+        font-size: 14px;
+        color: $ig-text-secondary;
+      }
+    }
+  }
+}
+
+// Modales
+ion-modal {
+  --background: #ffffff;
+  
+  ion-toolbar {
+    --background: #ffffff;
+    --border-color: $ig-border;
+    --border-width: 0 0 1px 0;
+    
+    ion-title {
+      font-weight: 600;
+      font-size: 16px;
+    }
+    
+    ion-button {
+      font-size: 16px;
+      
+      &[strong="true"] {
+        font-weight: 600;
+        --color: $ig-blue;
+      }
+    }
+  }
+  
+  ion-content {
+    --background: #ffffff;
+  }
+}
+
+// Inputs personalizados
+ion-input, ion-textarea {
+  --placeholder-color: $ig-text-secondary;
+  --placeholder-opacity: 1;
+  --color: $ig-text-primary;
+}
+
+// Searchbar
+ion-searchbar {
+  --background: $ig-background;
+  --border-radius: 8px;
+  --box-shadow: none;
+  --cancel-button-color: $ig-blue;
+  padding: 0;
+  
+  .searchbar-input-container {
+    height: 36px;
+  }
+}
+
+// Grid de publicaciones
+ion-grid {
+  padding: 0;
+  
+  ion-row {
+    margin: 0;
+    
+    ion-col {
+      padding: 1px;
+    }
+  }
+}
+
+// Efecto hover en imágenes (solo en web)
+@media (hover: hover) {
+  ion-img:hover {
+    opacity: 0.9;
+    cursor: pointer;
+  }
+  
+  ion-avatar:hover {
+    opacity: 0.9;
+  }
+}
+
+// Slides de historias
+ion-slides {
+  padding: 12px 8px;
+  
+  ion-slide {
+    width: auto;
+  }
+}
+
+// Personalización de scrollbar (solo navegadores webkit)
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: $ig-border;
+  border-radius: 4px;
+  
+  &:hover {
+    background: darken($ig-border, 10%);
+  }
+}
+
+// Animaciones suaves
+* {
+  transition: opacity 0.2s ease;
+}
+
+// Fix para input file
+input[type="file"] {
+  font-size: 14px;
+  padding: 8px 0;
+  cursor: pointer;
+}
+
+// Responsive adjustments
+@media (max-width: 576px) {
+  ion-header ion-toolbar ion-title {
+    font-size: 18px;
+  }
+  
+  ion-avatar {
+    width: 77px !important;
+    height: 77px !important;
+  }
+}
+
+// Dark mode support (opcional)
+@media (prefers-color-scheme: dark) {
+  ion-content {
+    --background: #000000;
+  }
+  
+  ion-header ion-toolbar {
+    --background: #000000;
+    --border-color: #262626;
+  }
+  
+  ion-item {
+    --background: #000000;
+    --border-color: #262626;
+  }
+  
+  ion-modal {
+    --background: #000000;
+    
+    ion-toolbar {
+      --background: #000000;
+      --border-color: #262626;
+    }
+    
+    ion-content {
+      --background: #000000;
+    }
+  }
+  
+  ion-searchbar {
+    --background: #262626;
+  }
+}

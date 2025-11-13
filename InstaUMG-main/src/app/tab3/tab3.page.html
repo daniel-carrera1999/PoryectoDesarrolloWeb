@@ -1,0 +1,346 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-title>{{currentUserInfo.nick}}</ion-title>
+    <ion-buttons slot="end">
+      <ion-button>
+        <ion-icon name="add-outline"></ion-icon>
+      </ion-button>
+      <ion-button>
+        <ion-icon name="menu-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <!-- Información del perfil -->
+  <ion-grid style="padding: 16px 16px 8px 16px;">
+    <ion-row class="ion-align-items-center">
+      <!-- Avatar -->
+      <ion-col size="3">
+        <ion-avatar (click)="openImageSelectorModal()" style="width: 86px; height: 86px; cursor: pointer;">
+          <img [src]="url_avatars + currentUserInfo.image" alt="Imagen de perfil" />
+        </ion-avatar>
+      </ion-col>
+
+      <!-- Estadísticas -->
+      <ion-col size="9">
+        <ion-row class="ion-text-center">
+          <ion-col size="4">
+            <div style="font-size: 18px; font-weight: 600;">{{myPosts.length}}</div>
+            <div style="font-size: 13px; color: #666;">Publicaciones</div>
+          </ion-col>
+          <ion-col size="4" (click)="openFollowersModal()" style="cursor: pointer;">
+            <div style="font-size: 18px; font-weight: 600;">{{followers.length}}</div>
+            <div style="font-size: 13px; color: #666;">Seguidores</div>
+          </ion-col>
+          <ion-col size="4" (click)="openFollowingModal()" style="cursor: pointer;">
+            <div style="font-size: 18px; font-weight: 600;">{{following.length}}</div>
+            <div style="font-size: 13px; color: #666;">Siguiendo</div>
+          </ion-col>
+        </ion-row>
+      </ion-col>
+    </ion-row>
+  </ion-grid>
+
+  <!-- Nombre y biografía -->
+  <div style="padding: 0 16px 12px 16px;">
+    <div style="font-weight: 600; font-size: 14px; margin-bottom: 4px; color: var(--ion-text-color);">{{currentUserInfo.name}}</div>
+    <div style="font-size: 14px; color: var(--ion-text-color); white-space: pre-line;">{{currentUserInfo.descripcion}}</div>
+  </div>
+
+  <!-- Botones de acción -->
+  <div style="padding: 0 16px 12px 16px;">
+    <ion-row>
+      <ion-col size="5.5">
+        <ion-button expand="block" fill="outline" color="medium" (click)="openEditProfileModal()" style="height: 32px; font-size: 14px; font-weight: 600; --border-radius: 8px; --border-width: 1px;">
+          Editar perfil
+        </ion-button>
+      </ion-col>
+      <ion-col size="5.5">
+        <ion-button expand="block" fill="outline" color="medium" style="height: 32px; font-size: 14px; font-weight: 600; --border-radius: 8px; --border-width: 1px;">
+          Compartir perfil
+        </ion-button>
+      </ion-col>
+      <ion-col size="1">
+        <ion-button expand="block" fill="outline" color="medium" (click)="logout()" style="height: 32px; --border-radius: 8px; --border-width: 1px; --padding-start: 0; --padding-end: 0;">
+          <ion-icon name="log-out-outline" style="font-size: 18px;"></ion-icon>
+        </ion-button>
+      </ion-col>
+    </ion-row>
+  </div>
+
+  <!-- Historias destacadas -->
+  <div style="padding: 12px 0; border-top: 1px solid var(--ion-border-color); overflow-x: auto; overflow-y: hidden;">
+    <div style="display: flex; gap: 16px; padding: 0 16px; width: max-content;">
+      <div *ngFor="let highlight of highlights" style="text-align: center; width: 80px; flex-shrink: 0;">
+        <div *ngIf="highlight.isAddButton" style="width: 64px; height: 64px; border-radius: 50%; border: 1px dashed var(--ion-border-color); display: flex; align-items: center; justify-content: center; margin: 0 auto 4px; cursor: pointer;">
+          <ion-icon name="add-outline" style="font-size: 32px; color: var(--ion-text-color);"></ion-icon>
+        </div>
+        <div *ngIf="!highlight.isAddButton && highlight.icon" style="width: 64px; height: 64px; border-radius: 50%; border: 2px solid var(--ion-border-color); display: flex; align-items: center; justify-content: center; margin: 0 auto 4px; cursor: pointer; background: var(--ion-color-light);">
+          <ion-icon [name]="highlight.icon" style="font-size: 32px; color: var(--ion-text-color);"></ion-icon>
+        </div>
+        <ion-avatar *ngIf="!highlight.isAddButton && highlight.image && !highlight.icon" style="width: 64px; height: 64px; margin: 0 auto 4px; border: 2px solid var(--ion-border-color); cursor: pointer;">
+          <img [src]="highlight.image" alt="{{highlight.title}}" />
+        </ion-avatar>
+        <div style="font-size: 12px; color: var(--ion-text-color); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+          {{highlight.title}}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabs de contenido -->
+  <div style="border-top: 1px solid var(--ion-border-color);">
+    <ion-segment value="grid" style="--background: transparent;">
+      <ion-segment-button value="grid">
+        <ion-icon name="grid-outline"></ion-icon>
+      </ion-segment-button>
+      <ion-segment-button value="reels">
+        <ion-icon name="play-outline"></ion-icon>
+      </ion-segment-button>
+      <ion-segment-button value="tagged">
+        <ion-icon name="person-outline"></ion-icon>
+      </ion-segment-button>
+    </ion-segment>
+  </div>
+
+  <!-- Grid de publicaciones -->
+  <ion-grid style="padding: 0;">
+    <ion-row style="margin: 0;">
+      <ion-col size="4" *ngFor="let post of myPosts" style="padding: 1px;">
+        <div style="position: relative; width: 100%; padding-bottom: 100%; background: #f0f0f0;">
+          <ion-img 
+            [src]="post.imagePaths?.small ? (url_posts_media + post.imagePaths.small) : (url_posts_media + post.image)"
+            style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover;"
+            (ionError)="handleImageError($event, post)">
+          </ion-img>
+        </div>
+      </ion-col>
+    </ion-row>
+
+    <!-- Mensaje cuando no hay publicaciones -->
+    <ion-row *ngIf="myPosts.length === 0">
+      <ion-col class="ion-text-center" style="padding: 60px 20px;">
+        <ion-icon name="camera-outline" style="font-size: 64px; color: var(--ion-text-color); margin-bottom: 16px;"></ion-icon>
+        <h3 style="font-weight: 700; font-size: 22px; margin-bottom: 8px; color: var(--ion-text-color);">Comparte fotos</h3>
+        <p style="color: var(--ion-color-medium); font-size: 14px;">Cuando compartas fotos, aparecerán en tu perfil.</p>
+        <ion-button fill="clear" style="font-size: 14px; font-weight: 600; margin-top: 8px;">
+          Compartir tu primera foto
+        </ion-button>
+      </ion-col>
+    </ion-row>
+  </ion-grid>
+
+  <!-- Modal de edición de perfil -->
+  <ion-modal [isOpen]="isEditProfileModalOpen" (willDismiss)="closeEditProfileModal()">
+    <ng-template>
+      <ion-header>
+        <ion-toolbar>
+          <ion-buttons slot="start">
+            <ion-button (click)="closeEditProfileModal()">
+              <ion-icon name="close-outline"></ion-icon>
+            </ion-button>
+          </ion-buttons>
+          <ion-title>Editar perfil</ion-title>
+          <ion-buttons slot="end">
+            <ion-button (click)="saveProfile()" [strong]="true" style="color: #0095f6;">
+              Listo
+            </ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+      <ion-content>
+        <!-- Avatar en el modal -->
+        <div class="ion-text-center" style="padding: 24px 0;">
+          <ion-avatar (click)="openImageSelectorModal()" style="width: 96px; height: 96px; margin: 0 auto; cursor: pointer;">
+            <img [src]="url_avatars + currentUserInfo.image" alt="Imagen de perfil" />
+          </ion-avatar>
+          <ion-button fill="clear" (click)="openImageSelectorModal()" style="font-size: 14px; font-weight: 600; color: #0095f6; margin-top: 12px;">
+            Cambiar foto del perfil
+          </ion-button>
+        </div>
+
+        <!-- Formulario de edición -->
+        <ion-list style="background: transparent;">
+          <ion-item lines="none" style="--padding-start: 16px; --inner-padding-end: 16px; margin-bottom: 16px;">
+            <ion-label position="stacked" style="font-size: 12px; font-weight: 600; color: var(--ion-color-medium); margin-bottom: 8px;">
+              Nombre
+            </ion-label>
+            <ion-input
+              type="text"
+              [(ngModel)]="editProfileData.name"
+              style="--padding-start: 0; --padding-end: 0; font-size: 16px; --background: transparent; border-bottom: 1px solid var(--ion-border-color); color: var(--ion-text-color);">
+            </ion-input>
+          </ion-item>
+
+          <ion-item lines="none" style="--padding-start: 16px; --inner-padding-end: 16px; margin-bottom: 16px;">
+            <ion-label position="stacked" style="font-size: 12px; font-weight: 600; color: var(--ion-color-medium); margin-bottom: 8px;">
+              Nombre de usuario
+            </ion-label>
+            <ion-input
+              type="text"
+              [(ngModel)]="editProfileData.nick"
+              style="--padding-start: 0; --padding-end: 0; font-size: 16px; --background: transparent; border-bottom: 1px solid var(--ion-border-color); color: var(--ion-text-color);">
+            </ion-input>
+          </ion-item>
+
+          <ion-item lines="none" style="--padding-start: 16px; --inner-padding-end: 16px; margin-bottom: 16px;">
+            <ion-label position="stacked" style="font-size: 12px; font-weight: 600; color: var(--ion-color-medium); margin-bottom: 8px;">
+              Biografía
+            </ion-label>
+            <ion-textarea
+              [(ngModel)]="editProfileData.descripcion"
+              rows="3"
+              style="--padding-start: 0; --padding-end: 0; font-size: 16px; --background: transparent; border-bottom: 1px solid var(--ion-border-color); color: var(--ion-text-color);">
+            </ion-textarea>
+          </ion-item>
+        </ion-list>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+
+  <!-- Modal de selección de imagen -->
+  <ion-modal [isOpen]="isImageSelectorModalOpen" (willDismiss)="closeImageSelectorModal()">
+    <ng-template>
+      <ion-header>
+        <ion-toolbar>
+          <ion-buttons slot="start">
+            <ion-button (click)="closeImageSelectorModal()">
+              <ion-icon name="close-outline"></ion-icon>
+            </ion-button>
+          </ion-buttons>
+          <ion-title>Foto de perfil</ion-title>
+          <ion-buttons slot="end">
+            <ion-button (click)="updateProfileImage()" [strong]="true" style="color: #0095f6;">
+              Listo
+            </ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+      <ion-content class="ion-padding">
+        <div class="ion-text-center" style="padding: 40px 20px;">
+          <!-- Vista previa de la imagen -->
+          <ion-avatar style="width: 160px; height: 160px; margin: 0 auto 24px;">
+            <img [src]="selectedImage || (url_avatars + currentUserInfo.image)" alt="Vista previa" />
+          </ion-avatar>
+          
+          <!-- Botón para seleccionar archivo -->
+          <input 
+            type="file" 
+            (change)="onImageSelected($event)" 
+            accept="image/jpeg,image/jpg,image/png,image/gif"
+            style="display: none;"
+            #fileInput
+          />
+          
+          <ion-button expand="block" fill="solid" color="primary" (click)="fileInput.click()" style="--border-radius: 8px; height: 44px; font-weight: 600;">
+            <ion-icon name="image-outline" slot="start"></ion-icon>
+            Seleccionar desde galería
+          </ion-button>
+          
+          <p style="font-size: 12px; color: var(--ion-color-medium); margin-top: 16px;">
+            Formatos aceptados: JPG, PNG, GIF<br/>
+            Tamaño máximo: 5MB
+          </p>
+        </div>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+
+  <!-- Modal de Seguidores -->
+  <ion-modal [isOpen]="isFollowersModalOpen" (willDismiss)="closeFollowersModal()">
+    <ng-template>
+      <ion-header>
+        <ion-toolbar>
+          <ion-buttons slot="start">
+            <ion-button (click)="closeFollowersModal()">
+              <ion-icon name="close-outline"></ion-icon>
+            </ion-button>
+          </ion-buttons>
+          <ion-title>Seguidores</ion-title>
+        </ion-toolbar>
+      </ion-header>
+      <ion-content>
+        <ion-list style="background: transparent;">
+          <ion-item *ngFor="let follower of followers" lines="full" style="--padding-start: 16px; --inner-padding-end: 16px;">
+            <ion-avatar slot="start" style="width: 44px; height: 44px;">
+              <img [src]="url_avatars + (follower.follower_id?.image || 'default.png')" alt="Avatar">
+            </ion-avatar>
+            <ion-label>
+              <h2 style="font-weight: 600; font-size: 14px; color: var(--ion-text-color);">{{ follower.follower_id?.nick }}</h2>
+              <p style="font-size: 14px; color: var(--ion-color-medium);">{{ follower.follower_id?.name }}</p>
+            </ion-label>
+            <ion-button 
+              slot="end" 
+              size="small"
+              [fill]="isFollowing(follower.follower_id?._id) ? 'outline' : 'solid'"
+              [color]="isFollowing(follower.follower_id?._id) ? 'medium' : 'primary'"
+              (click)="toggleFollow(follower.follower_id?._id)"
+              style="height: 30px; font-size: 14px; font-weight: 600; --border-radius: 8px;">
+              {{ isFollowing(follower.follower_id?._id) ? 'Siguiendo' : 'Seguir' }}
+            </ion-button>
+          </ion-item>
+        </ion-list>
+        
+        <div *ngIf="followers.length === 0" class="ion-text-center" style="padding: 60px 20px;">
+          <ion-icon name="people-outline" style="font-size: 64px; color: var(--ion-border-color);"></ion-icon>
+          <p style="color: var(--ion-color-medium); margin-top: 16px; font-size: 14px;">Aún no tienes seguidores</p>
+        </div>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+
+  <!-- Modal de Siguiendo -->
+  <ion-modal [isOpen]="isFollowingModalOpen" (willDismiss)="closeFollowingModal()">
+    <ng-template>
+      <ion-header>
+        <ion-toolbar>
+          <ion-buttons slot="start">
+            <ion-button (click)="closeFollowingModal()">
+              <ion-icon name="close-outline"></ion-icon>
+            </ion-button>
+          </ion-buttons>
+          <ion-title>Siguiendo</ion-title>
+        </ion-toolbar>
+      </ion-header>
+      <ion-content>
+        <!-- Barra de búsqueda -->
+        <div style="padding: 8px 16px; background: var(--ion-color-light); border-bottom: 1px solid var(--ion-border-color);">
+          <ion-searchbar 
+            placeholder="Buscar" 
+            animated="true"
+            style="--background: var(--ion-color-step-100); --border-radius: 8px; --box-shadow: none; --cancel-button-color: #0095f6; padding: 0;">
+          </ion-searchbar>
+        </div>
+
+        <ion-list style="background: transparent;">
+          <ion-item *ngFor="let user of usuariosUmgFiltered" lines="full" style="--padding-start: 16px; --inner-padding-end: 16px;">
+            <ion-avatar slot="start" style="width: 44px; height: 44px;">
+              <img [src]="url_avatars + (user.image || 'default.png')" alt="Avatar">
+            </ion-avatar>
+            <ion-label>
+              <h2 style="font-weight: 600; font-size: 14px; color: var(--ion-text-color);">{{ user.nick }}</h2>
+              <p style="font-size: 14px; color: var(--ion-color-medium);">{{ user.name }}</p>
+            </ion-label>
+            <ion-button 
+              slot="end" 
+              size="small"
+              [fill]="isFollowing(user._id) ? 'outline' : 'solid'"
+              [color]="isFollowing(user._id) ? 'medium' : 'primary'"
+              (click)="toggleFollow(user._id)"
+              style="height: 30px; font-size: 14px; font-weight: 600; --border-radius: 8px;">
+              {{ isFollowing(user._id) ? 'Siguiendo' : 'Seguir' }}
+            </ion-button>
+          </ion-item>
+        </ion-list>
+        
+        <div *ngIf="usuariosUmgFiltered.length === 0" class="ion-text-center" style="padding: 60px 20px;">
+          <ion-icon name="people-outline" style="font-size: 64px; color: var(--ion-border-color);"></ion-icon>
+          <p style="color: var(--ion-color-medium); margin-top: 16px; font-size: 14px;">No hay usuarios disponibles</p>
+        </div>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+  
+</ion-content>

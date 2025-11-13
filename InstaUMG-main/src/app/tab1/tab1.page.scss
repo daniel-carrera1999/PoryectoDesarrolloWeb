@@ -1,0 +1,129 @@
+// Variables de Instagram
+$ig-blue: #0095f6;
+$ig-text-primary: #262626;
+$ig-text-secondary: #8e8e8e;
+$ig-border: #dbdbdb;
+$ig-background: #fafafa;
+$ig-red: #ed4956;
+
+ion-content {
+  --background: $ig-background;
+}
+
+// Header
+ion-header {
+  ion-toolbar {
+    --background: #ffffff;
+    --border-color: $ig-border;
+    --border-width: 0 0 1px 0;
+    
+    ion-title {
+      font-weight: 400;
+      color: $ig-text-primary;
+    }
+    
+    ion-icon {
+      color: $ig-text-primary;
+    }
+  }
+}
+
+// Scroll horizontal para stories
+::-webkit-scrollbar {
+  display: none;
+}
+
+// Input de comentarios
+input[type="text"] {
+  &::placeholder {
+    color: $ig-text-secondary;
+  }
+  
+  &:focus {
+    outline: none;
+  }
+}
+
+// Botones
+ion-button {
+  text-transform: none;
+  letter-spacing: 0;
+  
+  &[fill="clear"] {
+    --ripple-color: transparent;
+  }
+}
+
+// Modal de comentarios
+ion-modal {
+  --background: #ffffff;
+  
+  ion-toolbar {
+    --background: #ffffff;
+    --border-color: $ig-border;
+  }
+  
+  ion-footer {
+    ion-toolbar {
+      --background: #ffffff;
+    }
+  }
+}
+
+// Lista de comentarios
+ion-list {
+  ion-item {
+    --background: transparent;
+    --padding-start: 16px;
+    --inner-padding-end: 16px;
+  }
+}
+
+// Avatares
+ion-avatar {
+  img {
+    object-fit: cover;
+  }
+}
+
+// Animaciones
+@keyframes likeAnimation {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.2);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.like-animation {
+  animation: likeAnimation 0.3s ease;
+}
+
+// Responsive
+@media (max-width: 576px) {
+  ion-header ion-toolbar ion-title {
+    font-size: 24px;
+  }
+}
+
+// Dark mode (opcional)
+@media (prefers-color-scheme: dark) {
+  ion-content {
+    --background: #000000;
+  }
+  
+  ion-header ion-toolbar {
+    --background: #000000;
+    --border-color: #262626;
+  }
+  
+  // Los posts también deberían tener fondo oscuro
+  div[style*="background: white"] {
+    background: #000000 !important;
+    color: #ffffff !important;
+  }
+}

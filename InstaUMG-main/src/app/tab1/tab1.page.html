@@ -1,0 +1,223 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-title style="font-family: 'Billabong', cursive; font-size: 28px; font-weight: 400;">
+      InstaUMG
+    </ion-title>
+    <ion-buttons slot="end">
+      <ion-button>
+        <ion-icon name="heart-outline" style="font-size: 26px;"></ion-icon>
+      </ion-button>
+      <ion-button>
+        <ion-icon name="paper-plane-outline" style="font-size: 26px;"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" style="--background: #fafafa;">
+  
+  <!-- Stories Section -->
+  <div style="background: white; border-bottom: 1px solid #dbdbdb; padding: 12px 0; overflow-x: auto; overflow-y: hidden;">
+    <div style="display: flex; gap: 16px; padding: 0 16px; width: max-content;">
+      <div *ngFor="let story of stories" style="text-align: center; width: 70px;">
+        <div style="padding: 2px; background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%); border-radius: 50%; display: inline-block;">
+          <ion-avatar style="width: 64px; height: 64px; border: 3px solid white;">
+            <img [src]="story.avatar" alt="{{story.username}}" />
+          </ion-avatar>
+        </div>
+        <div style="font-size: 12px; color: #ffffff; margin-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+          {{story.username}}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Feed de Publicaciones -->
+  <div *ngFor="let post of publications" style="background: white; margin-bottom: 12px; border-top: 1px solid #dbdbdb; border-bottom: 1px solid #dbdbdb;">
+    
+    <!-- Header de la publicación -->
+    <div style="display: flex; align-items: center; padding: 12px 16px;">
+      <ion-avatar style="width: 32px; height: 32px; margin-right: 12px;">
+        <img [src]="post.user.avatarUrl" [alt]="post.user.nick" />
+      </ion-avatar>
+      <div style="flex: 1;">
+        <div style="font-weight: 600; font-size: 14px; color: #ffffff;">{{ post.user.nick }}</div>
+      </div>
+      <ion-button fill="clear" style="--padding-start: 0; --padding-end: 0;">
+        <ion-icon name="ellipsis-horizontal" style="color: #262626;"></ion-icon>
+      </ion-button>
+    </div>
+
+    <!-- Imagen de la publicación -->
+    <ion-img [src]="post.imageUrl" style="width: 100%; max-height: 600px; object-fit: cover;"></ion-img>
+
+    <!-- Botones de acción -->
+    <div style="display: flex; align-items: center; padding: 8px 12px;">
+      <ion-button fill="clear" (click)="toggleLike(post)" style="--padding-start: 4px; --padding-end: 4px; margin: 0;">
+        <ion-icon 
+          [name]="post.isLiked ? 'heart' : 'heart-outline'" 
+          [style.color]="post.isLiked ? '#ed4956' : '#262626'"
+          style="font-size: 28px;">
+        </ion-icon>
+      </ion-button>
+      <ion-button fill="clear" (click)="openComments(post)" style="--padding-start: 4px; --padding-end: 4px; margin: 0;">
+        <ion-icon name="chatbubble-outline" style="font-size: 26px; color: #262626;"></ion-icon>
+      </ion-button>
+      <ion-button fill="clear" style="--padding-start: 4px; --padding-end: 4px; margin: 0;">
+        <ion-icon name="paper-plane-outline" style="font-size: 26px; color: #262626;"></ion-icon>
+      </ion-button>
+      <div style="flex: 1;"></div>
+      <ion-button fill="clear" (click)="toggleSave(post)" style="--padding-start: 4px; --padding-end: 4px; margin: 0;">
+        <ion-icon 
+          [name]="post.isSaved ? 'bookmark' : 'bookmark-outline'" 
+          style="font-size: 26px; color: #262626;">
+        </ion-icon>
+      </ion-button>
+    </div>
+
+    <!-- Contador de likes -->
+    <div style="padding: 0 16px; margin-bottom: 8px;">
+      <span style="font-weight: 600; font-size: 14px; color: #ffffff;">
+        {{ post.likesCount || 0 }} Me gusta
+      </span>
+    </div>
+
+    <!-- Descripción -->
+    <div style="padding: 0 16px; margin-bottom: 8px;">
+      <span style="font-weight: 600; font-size: 14px; color: #ffffff;">{{ post.user.nick }}</span>
+      <span style="font-size: 14px; color: #ffffff; margin-left: 4px;">{{ post.text }}</span>
+    </div>
+
+    <!-- Ver comentarios -->
+    <div style="padding: 0 16px; margin-bottom: 8px;" *ngIf="post.commentsCount > 0">
+      <span style="font-size: 14px; color: #b0b0b0; cursor: pointer;" (click)="openComments(post)">
+        Ver los {{ post.commentsCount }} comentarios
+      </span>
+    </div>
+
+    <!-- Tiempo transcurrido -->
+    <div style="padding: 0 16px 12px 16px;">
+      <span style="font-size: 10px; color: #b0b0b0; text-transform: uppercase;">
+        {{ getTimeAgo(post.created_at) }}
+      </span>
+    </div>
+
+    <!-- Agregar comentario -->
+    <div style="border-top: 1px solid #efefef; padding: 8px 16px; display: flex; align-items: center;">
+      <ion-icon name="happy-outline" style="font-size: 24px; color: #262626; margin-right: 12px;"></ion-icon>
+      <input 
+        type="text" 
+        placeholder="Agrega un comentario..." 
+        [(ngModel)]="post.newComment"
+        (keyup.enter)="addComment(post)"
+        style="flex: 1; border: none; outline: none; font-size: 14px; background: transparent; color: #262626;"
+      />
+      <ion-button 
+        fill="clear" 
+        (click)="addComment(post)"
+        [disabled]="!post.newComment || post.newComment.trim() === ''"
+        style="--padding-start: 0; --padding-end: 0; margin: 0;">
+        <span style="font-weight: 600; font-size: 14px; color: #0095f6;">Publicar</span>
+      </ion-button>
+    </div>
+  </div>
+
+  <!-- Mensaje cuando no hay publicaciones -->
+  <div *ngIf="publications.length === 0" style="text-align: center; padding: 60px 20px; background: white; margin-top: 12px;">
+    <ion-icon name="images-outline" style="font-size: 64px; color: #dbdbdb;"></ion-icon>
+    <h3 style="font-weight: 600; font-size: 20px; color: #262626; margin-top: 16px;">No hay publicaciones</h3>
+    <p style="color: #8e8e8e; font-size: 14px; margin-top: 8px;">
+      Las publicaciones de las personas que sigues aparecerán aquí
+    </p>
+  </div>
+
+  <!-- Modal de Comentarios -->
+  <ion-modal 
+    [isOpen]="isCommentsModalOpen" 
+    (didDismiss)="closeCommentsModal()"
+    [backdropDismiss]="true">
+    <ng-template>
+      <ion-header>
+        <ion-toolbar>
+          <ion-title style="font-weight: 600; color: #262626;">Comentarios</ion-title>
+          <ion-buttons slot="end">
+            <ion-button (click)="closeCommentsModal()" style="color: #262626;">
+              <ion-icon name="close-outline" style="font-size: 28px;"></ion-icon>
+            </ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+      <ion-content style="--background: #ffffff;">
+        <!-- Encabezado de la publicación -->
+        <div *ngIf="selectedPost" style="padding: 16px; border-bottom: 1px solid #dbdbdb; background: white;">
+          <div style="display: flex; align-items: flex-start;">
+            <ion-avatar style="width: 32px; height: 32px; margin-right: 12px; flex-shrink: 0;">
+              <img [src]="selectedPost.user.avatarUrl" />
+            </ion-avatar>
+            <div style="flex: 1;">
+              <div style="font-weight: 600; font-size: 14px; color: #262626;">{{ selectedPost.user.nick }}</div>
+              <div style="font-size: 14px; color: #262626; margin-top: 4px; line-height: 1.4;">{{ selectedPost.text }}</div>
+              <div style="font-size: 12px; color: #8e8e8e; margin-top: 8px;">
+                {{ getTimeAgo(selectedPost.created_at) }}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Lista de comentarios -->
+        <ion-list style="background: white; padding: 0;">
+          <ion-item 
+            *ngFor="let comment of selectedPost?.comments" 
+            lines="none" 
+            style="--padding-start: 16px; --padding-top: 12px; --padding-bottom: 12px; --background: white;">
+            <ion-avatar slot="start" style="width: 32px; height: 32px; margin-right: 12px; align-self: flex-start; margin-top: 0;">
+              <img [src]="comment.userAvatar || 'assets/default-avatar.png'" />
+            </ion-avatar>
+            <ion-label class="ion-text-wrap" style="margin: 0;">
+              <div>
+                <span style="font-weight: 600; font-size: 14px; color: #262626;">{{ comment.username }}</span>
+                <span style="font-size: 14px; color: #262626; margin-left: 4px; line-height: 1.4;">{{ comment.text }}</span>
+              </div>
+              <div style="font-size: 12px; color: #8e8e8e; margin-top: 8px;">
+                {{ getTimeAgo(comment.timestamp) }}
+              </div>
+            </ion-label>
+          </ion-item>
+        </ion-list>
+
+        <div *ngIf="!selectedPost?.comments || selectedPost?.comments.length === 0" 
+             style="text-align: center; padding: 60px 20px; background: white;">
+          <ion-icon name="chatbubble-outline" style="font-size: 64px; color: #dbdbdb;"></ion-icon>
+          <p style="color: #262626; font-size: 16px; font-weight: 600; margin-top: 16px;">Aún no hay comentarios</p>
+          <p style="color: #8e8e8e; font-size: 14px; margin-top: 4px;">Sé el primero en comentar</p>
+        </div>
+      </ion-content>
+      
+      <!-- Footer para agregar comentario -->
+      <ion-footer>
+        <ion-toolbar style="--border-width: 1px 0 0 0; --border-color: #dbdbdb; --background: white;">
+          <div style="display: flex; align-items: center; padding: 8px 16px;">
+            <ion-icon name="happy-outline" style="font-size: 24px; color: #262626; margin-right: 12px;"></ion-icon>
+            <input 
+              type="text" 
+              placeholder="Agrega un comentario..." 
+              [(ngModel)]="newCommentText"
+              (keyup.enter)="submitComment()"
+              style="flex: 1; border: none; outline: none; font-size: 14px; background: transparent; color: #262626;"
+            />
+            <ion-button 
+              fill="clear" 
+              (click)="submitComment()"
+              [disabled]="!newCommentText || newCommentText.trim() === ''"
+              style="--padding-start: 0; --padding-end: 0; margin: 0;">
+              <span style="font-weight: 600; font-size: 14px;" [style.color]="newCommentText?.trim() ? '#0095f6' : '#b2dffc'">
+                Publicar
+              </span>
+            </ion-button>
+          </div>
+        </ion-toolbar>
+      </ion-footer>
+    </ng-template>
+  </ion-modal>
+
+</ion-content>
